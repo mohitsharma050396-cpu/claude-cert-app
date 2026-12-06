@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Flashcards · Claude Cert Study{% endblock %}
+{% block content %}
+<div class="fc-wrap">
+  <form class="fc-filters" method="get">
+    <select name="exam" onchange="this.form.domain && (this.form.domain.value=''); this.form.submit()">
+      <option value="">All exams</option>
+      {% for e in EXAMS %}<option value="{{ e }}" {{ 'selected' if e == exam }}>{{ BANKS[e].code }} · {{ BANKS[e].name.replace('Claude Certified ', '') }}</option>{% endfor %}
+    </select>
+    {% if domains %}
+    <select name="domain" onchange="this.form.submit()">
+      <option value="">All domains</option>
+      {% for d in domains %}<option value="{{ d.id }}" {{ 'selected' if d.id == domain }}>{{ d.name }}</option>{% endfor %}
+    </select>
+    {% endif %}
+    <label class="check inline"><input type="checkbox" id="fc-shuffle"> Shuffle</label>
+  </form>
+  <div id="fc"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>App.runFlashcards(document.getElementById('fc'), {{ cards|tojson }});</script>
+{% endblock %}

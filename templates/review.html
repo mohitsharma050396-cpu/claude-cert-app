@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Review · Claude Cert Study{% endblock %}
+{% block content %}
+{% if count %}
+<div id="quiz" class="quiz"></div>
+{% else %}
+<div class="narrow empty">
+  <div class="empty-icon">✓</div>
+  <h1>Nothing due for review</h1>
+  <p class="muted">Questions you answer are scheduled: wrong ones come back tomorrow, right ones in 3, 7, then 14 days. Take a quiz or run some flashcards to fill the queue.</p>
+  <a class="btn primary" href="{{ url_for('dashboard') }}">Back to dashboard</a>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if count %}<script>App.runQuiz(document.getElementById('quiz'), {{ config|tojson }});</script>{% endif %}
+{% endblock %}

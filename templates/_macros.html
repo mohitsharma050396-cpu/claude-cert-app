@@ -1,0 +1,12 @@
+{% macro domain_bars(domains, exam, link=True) %}
+<div class="dbars">
+  {% for d in domains %}
+  <a class="dbar lvl-{{ d.level }}" {% if link %}href="{{ url_for('quiz_setup', exam=exam, domain=d.id) }}"{% endif %}
+     title="{{ d.name }} ({{ d.weight }}% of exam): {% if d.pct is none %}not attempted{% else %}{{ d.correct }}/{{ d.attempted }} correct{% endif %}">
+    <span class="dbar-name">{{ d.name }}</span>
+    <span class="dbar-track"><span class="dbar-fill" style="width: {{ d.pct if d.pct is not none else 0 }}%"></span></span>
+    <span class="dbar-val">{% if d.pct is none %}–{% else %}{{ d.pct }}%{% endif %}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endmacro %}

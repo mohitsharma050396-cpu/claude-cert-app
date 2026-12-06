@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import domain_bars %}
+{% block title %}Dashboard · Claude Cert Study{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Claude certification study</h1>
+    <p class="muted">Five exams · 150 practice questions · {{ total_answers }} answers logged · {{ answered_today }} today</p>
+  </div>
+  <div class="due-card {% if due %}has-due{% endif %}">
+    <div class="due-num">{{ due }}</div>
+    <div class="due-text">
+      <b>{{ 'question' if due == 1 else 'questions' }} due for review today</b>
+      <span class="muted">{% if due %}Spaced repetition across all exams{% else %}Nothing due. Answer questions to build your schedule.{% endif %}</span>
+    </div>
+    {% if due %}<a class="btn primary" href="{{ url_for('review') }}">Review now</a>{% endif %}
+  </div>
+</section>
+
+<section class="exam-grid">
+  {% for s in stats %}
+  <article class="card exam-card">
+    <header class="exam-head">
+      <div>
+        <div class="exam-code">{{ s.code }}</div>
+        <h2>{{ s.name.replace('Claude Certified ', '') }}</h2>
+        <div class="muted small">${{ s.price }} · {{ s.exam_info.questions }} questions{% if s.exam_info.scored != s.exam_info.questions %} ({{ s.exam_info.scored }} scored){% endif %} · {{ s.exam_info.minutes }} min · {{ s.domains|length }} domains</div>
+      </div>
+      <div class="ring" style="--p: {{ s.readiness }}" title="Readiness: weighted share of the bank you currently answer correctly">
+        <span>{{ s.readiness }}%</span>
+        <small>ready</small>
+      </div>
+    </header>
+
+    <div class="progress-row">
+      <div class="progress"><div class="progress-fill" style="width: {{ (100 * s.attempted / s.total)|round|int }}%"></div></div>
+      <span class="small muted">{{ s.attempted }}/{{ s.total }} attempted</span>
+    </div>
+
+    {{ domain_bars(s.domains, s.exam) }}
+
+    <div class="exam-meta small muted">
+      {% if s.due %}<span class="pill warn">{{ s.due }} due</span>{% endif %}
+      {% if s.best is not none %}<span>Best quiz {{ s.best }}/1000 {% if s.best >= PASSING %}✓{% endif %}</span>{% endif %}
+      <span>{{ s.sessions }} quiz{{ 'zes' if s.sessions != 1 else '' }}</span>
+    </div>
+
+    <div class="actions">
+      <a class="btn" href="{{ url_for('study', exam=s.exam) }}">Study</a>
+      <a class="btn primary" href="{{ url_for('quiz_setup', exam=s.exam) }}">Quiz</a>
+      <a class="btn" href="{{ url_for('flashcards', exam=s.exam) }}">Flashcards</a>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+{% if recent %}
+<section class="card">
+  <h3>Recent quizzes</h3>
+  <table class="table">
+    <thead><tr><th>Exam</th><th>When</th><th>Score</th><th>Scaled</th><th>Timed</th></tr></thead>
+    <tbody>
+    {% for r in recent %}
+      <tr>
+        <td><b>{{ r.code }}</b>{% if r.domain %} <span class="muted small">· {{ r.domain }}</span>{% endif %}</td>
+        <td class="muted">{{ r.timestamp.replace('T', ' ')[:16] }}</td>
+        <td>{{ r.score }}/{{ r.total }}</td>
+        <td><span class="pill {{ 'ok' if r.scaled >= PASSING else 'bad' }}">{{ r.scaled }}</span></td>
+        <td class="muted">{{ 'Yes' if r.timed else 'No' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<p class="footnote muted small">Questions and guides from <a href="https://github.com/preporato/claude-certification-guide">preporato/claude-certification-guide</a> (MIT). Written for that repo, not taken from the exams. Not affiliated with Anthropic.</p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div id="quiz" class="quiz"></div>
+{% endblock %}
+{% block scripts %}
+<script>App.runQuiz(document.getElementById('quiz'), {{ config|tojson }});</script>
+{% endblock %}

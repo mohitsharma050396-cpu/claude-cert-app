@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ current.title }} · {{ bank.code }} guide{% endblock %}
+{% block mainclass %}study-layout{% endblock %}
+{% block content %}
+<aside class="sidebar">
+  <div class="side-head">
+    <div class="exam-code">{{ bank.code }}</div>
+    <div class="small muted">{{ bank.name }}</div>
+    <div class="seg">
+      <a class="{{ 'on' if adaptive }}" href="{{ url_for('study', exam=exam, slug=current.slug) }}">Weakest first</a>
+      <a class="{{ 'on' if not adaptive }}" href="{{ url_for('study', exam=exam, slug=current.slug, order='guide') }}">Guide order</a>
+    </div>
+  </div>
+  {% for g in groups %}
+  <div class="side-group">
+    <div class="side-group-title">{{ g.name }}{% if g.adaptive %} <span class="tag">sorted</span>{% endif %}</div>
+    {% for s in g.sections %}
+    {% set d = dstats.get(s.domain) if s.domain else none %}
+    <a class="side-link {{ 'active' if s.slug == current.slug }}" href="{{ url_for('study', exam=exam, slug=s.slug, **({} if adaptive else {'order': 'guide'})) }}">
+      {% if d %}<span class="dot lvl-{{ d.level }}" title="{{ d.name }}: {% if d.pct is none %}not attempted{% else %}{{ d.pct }}%{% endif %}"></span>{% else %}<span class="dot blank"></span>{% endif %}
+      <span>{{ s.title }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <div class="legend small muted">
+    <span><i class="dot lvl-weak"></i>&lt;60%</span><span><i class="dot lvl-fair"></i>60–79%</span><span><i class="dot lvl-strong"></i>80%+</span><span><i class="dot lvl-none"></i>untested</span>
+  </div>
+</aside>
+
+<article class="guide">
+  {% if weakest and adaptive and current.domain == weakest.id %}
+  <div class="callout">Starting with your weakest domain: <b>{{ weakest.name }}</b> ({{ weakest.pct }}%).</div>
+  {% endif %}
+  {% set d = dstats.get(current.domain) if current.domain else none %}
+  {% if d %}
+  <div class="section-domain lvl-{{ d.level }}">
+    <span class="dot lvl-{{ d.level }}"></span>
+    Domain: <b>{{ d.name }}</b> · {{ d.weight }}% of exam ·
+    {% if d.pct is none %}not attempted yet{% else %}{{ d.correct }}/{{ d.attempted }} correct ({{ d.pct }}%){% endif %}
+  </div>
+  {% endif %}
+  <div class="md">{{ current.html }}</div>
+
+  {% if d %}
+  <div class="quiz-me card">
+    <div>
+      <b>Check yourself on {{ d.name }}</b>
+      <div class="small muted">{{ d.total }} questions in this domain</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="{{ url_for('flashcards', exam=exam, domain=d.id) }}">Flashcards</a>
+      <a class="btn primary" href="{{ url_for('quiz_run', exam=exam, domain=d.id) }}">Quiz me on this domain</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <nav class="pager">
+    {% if prev %}<a class="btn ghost" href="{{ url_for('study', exam=exam, slug=prev.slug, **({} if adaptive else {'order': 'guide'})) }}">← {{ prev.title }}</a>{% else %}<span></span>{% endif %}
+    {% if next %}<a class="btn ghost" href="{{ url_for('study', exam=exam, slug=next.slug, **({} if adaptive else {'order': 'guide'})) }}">{{ next.title }} →</a>{% endif %}
+  </nav>
+</article>
+{% endblock %}
+{% block scripts %}<script>App.highlightAll(document.querySelector('.md'));</script>{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import domain_bars %}
+{% block title %}{{ bank.code }} quiz{% endblock %}
+{% block content %}
+<div class="narrow">
+  <a class="small muted" href="{{ url_for('dashboard') }}">← Dashboard</a>
+  <h1><span class="exam-code">{{ bank.code }}</span> Practice quiz</h1>
+  <p class="muted">{{ bank.name }} · {{ stats.total }} questions in the bank · suggested time {{ bank.minutes }} minutes for all of them.</p>
+
+  <form class="card form" action="{{ url_for('quiz_run', exam=exam) }}" method="get">
+    <label class="field">
+      <span>Questions</span>
+      <select name="domain">
+        <option value="">Full quiz: all {{ stats.total }} questions</option>
+        {% for d in stats.domains %}
+        <option value="{{ d.id }}" {{ 'selected' if d.id == domain }}>{{ d.name }} ({{ d.total }}){% if d.pct is not none %} · {{ d.pct }}%{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="timed" value="1"> <span><b>Timed</b> <span class="muted">· {{ bank.minutes }} min for the full bank, scaled down for a single domain</span></span></label>
+    <label class="check"><input type="checkbox" name="shuffle" value="1"> <span><b>Shuffle question order</b></span></label>
+    <button class="btn primary big" type="submit">Start quiz</button>
+  </form>
+
+  <h3>Your domains</h3>
+  <div class="card">{{ domain_bars(stats.domains, exam) }}</div>
+</div>
+{% endblock %}
