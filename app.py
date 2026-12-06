@@ -473,6 +473,11 @@ def review():
     return render_template("review.html", config=config, count=len(due))
 
 
+@app.route("/favicon.ico")
+def favicon():
+    return app.send_static_file("favicon.svg")
+
+
 # ---------------------------------------------------------------------------
 # API
 # ---------------------------------------------------------------------------
